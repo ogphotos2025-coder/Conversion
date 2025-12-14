@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conversions Dashboard Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f4f7f6;
+            --card-bg: rgba(255, 255, 255, 0.98);
+            --text: #16213e;
+            --input-border: #e0e0e0;
+            --accent: #00d4ff;
+            --secondary: #7b2cbf;
+            --history-bg: #f9f9f9;
+            --toast-bg: #16213e;
+        }
+
+        [data-theme="dark"] {
+            --bg: #1a1a2e;
+            --card-bg: #16213e;
+            --text: #e0e0e0;
+            --input-border: #2d3436;
+            --accent: #00d4ff;
+            --secondary: #a29bfe;
+            --history-bg: #0f3460;
+            --toast-bg: #00d4ff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; transition: background 0.3s, color 0.2s; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        .header-section { text-align: center; margin-bottom: 40px; position: relative; }
+
+        h1.main-title {
+            font-size: 48px;
+            font-weight: 800;
+            letter-spacing: -2px;
+            background: linear-gradient(45deg, var(--accent), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 0;
+            right: 0;
+            cursor: pointer;
+            padding: 12px;
+            background: var(--card-bg);
+            border-radius: 50%;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            font-size: 20px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--input-border);
+            position: relative;
+        }
+
+        .card-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--accent);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .clear-btn {
+            font-size: 10px;
+            color: var(--secondary);
+            cursor: pointer;
+            text-transform: uppercase;
+            font-weight: 800;
+            border: 1px solid var(--secondary);
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+
+        .clear-btn:hover { background: var(--secondary); color: white; }
+
+        .input-group { margin-bottom: 15px; }
+        label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; margin-bottom: 5px; opacity: 0.7; }
+        
+        input, select {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid var(--input-border);
+            border-radius: 12px;
+            background: transparent;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 16px;
+        }
+
+        .result-display {
+            background: var(--history-bg);
+            padding: 20px;
+            border-radius: 16px;
+            text-align: center;
+            margin-bottom: 15px;
+            border: 2px dashed var(--accent);
+            cursor: copy;
+            position: relative;
+        }
+
+        .result-text { font-size: 24px; font-weight: 800; }
+
+        .history-panel {
+            margin-top: auto;
+            max-height: 150px;
+            overflow-y: auto;
+            font-size: 13px;
+            background: var(--history-bg);
+            padding: 15px;
+            border-radius: 12px;
+        }
+
+        .history-item {
+            padding: 8px 0;
+            border-bottom: 1px solid var(--input-border);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Calculator Styles */
+        .calc-display-container {
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        .calc-display {
+            width: 100%;
+            text-align: right;
+            font-size: 28px;
+            padding: 20px;
+            background: #111;
+            color: #00ffcc;
+            border-radius: 12px;
+            font-family: 'Courier New', monospace;
+            cursor: copy;
+            min-height: 75px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            word-break: break-all;
+            border: 2px solid transparent;
+        }
+
+        .calc-hint {
+            position: absolute;
+            top: 5px;
+            left: 10px;
+            font-size: 9px;
+            color: #555;
+            text-transform: uppercase;
+        }
+
+        .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        .calc-btn {
+            padding: 18px;
+            border: none;
+            border-radius: 12px;
+            background: var(--input-border);
+            color: var(--text);
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 18px;
+        }
+        .calc-btn:active { transform: scale(0.95); }
+        .calc-btn.op { background: var(--secondary); color: white; }
+        .calc-btn.eq { background: var(--accent); color: white; }
+        .calc-btn.special { background: #444; color: white; font-size: 14px; }
+
+        #toast {
+            visibility: hidden;
+            min-width: 200px;
+            background-color: var(--toast-bg);
+            color: #fff;
+            text-align: center;
+            border-radius: 50px;
+            padding: 12px;
+            position: fixed;
+            z-index: 100;
+            left: 50%;
+            bottom: 30px;
+            transform: translateX(-50%);
+            font-weight: 600;
+        }
+
+        #toast.show { visibility: visible; animation: fadein 0.5s, fadeout 0.5s 1.5s; }
+        @keyframes fadein { from {bottom: 0; opacity: 0;} to {bottom: 30px; opacity: 1;} }
+        @keyframes fadeout { from {bottom: 30px; opacity: 1;} to {bottom: 0; opacity: 0;} }
+    </style>
+</head>
+<body data-theme="light">
+
+    <div id="toast">Copied!</div>
+
+    <div class="header-section">
+        <h1 class="main-title">Conversions</h1>
+        <p style="opacity: 0.6; font-weight: 500;">Press Ctrl+V or use the Paste button</p>
+        <div class="theme-toggle" onclick="toggleTheme()">🌓</div>
+    </div>
+
+    <div class="dashboard-grid">
+        
+        <div class="card">
+            <div class="card-title">
+                Distance
+                <span class="clear-btn" onclick="clearPanelHistory('distHistory')">Clear</span>
+            </div>
+            <div class="input-group">
+                <select id="distMode" onchange="convertDist()">
+                    <option value="kmToMi">Kilometers to Miles (km → mi)</option>
+                    <option value="miToKm">Miles to Kilometers (mi → km)</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>Input Distance</label>
+                <input type="number" id="distInput" oninput="convertDist()" placeholder="0.00">
+            </div>
+            <div class="result-display" onclick="copyResult('distResText')">
+                <div class="result-text" id="distResText">--</div>
+            </div>
+            <div class="history-panel" id="distHistory"><label>Recent</label></div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                Currency
+                <span class="clear-btn" onclick="clearPanelHistory('currHistory')">Clear</span>
+            </div>
+            <div class="input-group">
+                <select id="currMode" onchange="convertCurr()">
+                    <option value="toFor">USD to Foreign</option>
+                    <option value="toUsd">Foreign to USD</option>
+                </select>
+            </div>
+            <div class="input-group"><label>Currency</label><select id="currSelect" onchange="convertCurr()"></select></div>
+            <div class="input-group">
+                <label>Amount</label>
+                <input type="number" id="currInput" oninput="convertCurr()" value="100">
+            </div>
+            <div class="result-display" onclick="copyResult('currResText')">
+                <div class="result-text" id="currResText">--</div>
+            </div>
+            <div class="history-panel" id="currHistory"><label>Recent</label></div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                Calculator
+                <span class="clear-btn" onclick="clearPanelHistory('calcHistory')">Clear</span>
+            </div>
+            <div class="calc-display-container">
+                <span class="calc-hint">Keyboard or Paste Enabled</span>
+                <div class="calc-display" id="calcScreen" onclick="copyResult('calcScreen')">0</div>
+            </div>
+            <div class="calc-grid">
+                <button class="calc-btn op" onclick="clearCalc()">C</button>
+                <button class="calc-btn special" onclick="handlePasteAction()">PASTE</button>
+                <button class="calc-btn op" onclick="pressCalc('/')">÷</button>
+                <button class="calc-btn op" onclick="pressCalc('*')">×</button>
+                
+                <button class="calc-btn" onclick="pressCalc('7')">7</button>
+                <button class="calc-btn" onclick="pressCalc('8')">8</button>
+                <button class="calc-btn" onclick="pressCalc('9')">9</button>
+                <button class="calc-btn op" onclick="pressCalc('-')">-</button>
+                
+                <button class="calc-btn" onclick="pressCalc('4')">4</button>
+                <button class="calc-btn" onclick="pressCalc('5')">5</button>
+                <button class="calc-btn" onclick="pressCalc('6')">6</button>
+                <button class="calc-btn op" onclick="pressCalc('+')">+</button>
+                
+                <button class="calc-btn" onclick="pressCalc('1')">1</button>
+                <button class="calc-btn" onclick="pressCalc('2')">2</button>
+                <button class="calc-btn" onclick="pressCalc('3')">3</button>
+                <button class="calc-btn eq" onclick="solveCalc()">=</button>
+                
+                <button class="calc-btn" onclick="pressCalc('0')">0</button>
+                <button class="calc-btn" onclick="pressCalc('.')">.</button>
+                <button class="calc-btn special" style="grid-column: span 2;" onclick="backspaceCalc()">DEL</button>
+            </div>
+            <div class="history-panel" style="margin-top:15px;" id="calcHistory"><label>Calc Log</label></div>
+        </div>
+
+    </div>
+
+    <script>
+        let calcExpr = "";
+        let lastResult = false;
+
+        // --- Core Utility ---
+        function toggleTheme() {
+            const body = document.body;
+            body.setAttribute('data-theme', body.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById("toast");
+            toast.innerText = msg;
+            toast.className = "show";
+            setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 2000);
+        }
+
+        function copyResult(elementId) {
+            let el = document.getElementById(elementId);
+            let text = el.innerText || el.value;
+            if (text === "--" || text === "0") return;
+            const cleanText = text.split(' ')[0].replace(/,/g, '').replace(/[^\d.-]/g, '');
+            navigator.clipboard.writeText(cleanText).then(() => { showToast("Copied: " + cleanText); });
+        }
+
+        function clearPanelHistory(id) {
+            const panel = document.getElementById(id);
+            const label = panel.querySelector('label');
+            panel.innerHTML = '';
+            panel.appendChild(label);
+            showToast("Cleared");
+        }
+
+        // --- Calculator Advanced Logic ---
+        function pressCalc(v) {
+            // If the user starts typing after a result, start fresh
+            if (lastResult && !/[\+\-\*\/]/.test(v)) {
+                calcExpr = "";
+            }
+            lastResult = false;
+
+            if (calcExpr === "0" && !/[\.\+\-\*\/]/.test(v)) calcExpr = "";
+            
+            // Decimal point logic
+            if (v === '.') {
+                const parts = calcExpr.split(/[\+\-\*\/]/);
+                if (parts[parts.length - 1].includes('.')) return;
+            }
+            
+            calcExpr += v;
+            updateCalcDisplay();
+        }
+
+        function clearCalc() {
+            calcExpr = "";
+            lastResult = false;
+            updateCalcDisplay();
+        }
+
+        function backspaceCalc() {
+            calcExpr = calcExpr.toString().slice(0, -1);
+            updateCalcDisplay();
+        }
+
+        function updateCalcDisplay() {
+            document.getElementById('calcScreen').innerText = calcExpr || "0";
+        }
+
+        function solveCalc() {
+            if (!calcExpr) return;
+            try {
+                let sanitizedExpr = calcExpr.replace(/[\+\-\*\/]+$/, "");
+                const result = eval(sanitizedExpr);
+                addHistory('calcHistory', `${sanitizedExpr} = ${result}`);
+                calcExpr = result.toString();
+                lastResult = true;
+                updateCalcDisplay();
+            } catch {
+                document.getElementById('calcScreen').innerText = "Error";
+                calcExpr = "";
+            }
+        }
+
+        // --- Improved Paste Management ---
+        async function handlePasteAction() {
+            try {
+                const text = await navigator.clipboard.readText();
+                processPasteData(text);
+            } catch (err) {
+                showToast("Use Ctrl+V to Paste");
+            }
+        }
+
+        function processPasteData(data) {
+            // Remove commas, spaces, currency symbols
+            const cleanData = data.replace(/,/g, '').replace(/[^\d.\+\-\*\/]/g, '');
+            
+            if (cleanData) {
+                // If it's a fresh calc or following a previous answer, replace it
+                if (calcExpr === "" || calcExpr === "0" || lastResult) {
+                    calcExpr = cleanData;
+                } else {
+                    calcExpr += cleanData;
+                }
+                lastResult = false;
+                updateCalcDisplay();
+                showToast("Pasted: " + cleanData);
+            }
+        }
+
+        // Global Listeners
+        document.addEventListener('keydown', (e) => {
+            if (e.target.tagName === 'INPUT') return;
+            const key = e.key;
+            if (/[0-9\.\+\-\*\/]/.test(key)) pressCalc(key);
+            else if (key === 'Enter') solveCalc();
+            else if (key === 'Escape') clearCalc();
+            else if (key === 'Backspace') backspaceCalc();
+        });
+
+        document.addEventListener('paste', (e) => {
+            if (e.target.tagName === 'INPUT') return;
+            const pasteData = (e.clipboardData || window.clipboardData).getData('text');
+            processPasteData(pasteData);
+        });
+
+        // --- Converters ---
+        function convertDist() {
+            const val = parseFloat(document.getElementById('distInput').value);
+            const mode = document.getElementById('distMode').value;
+            const display = document.getElementById('distResText');
+            if (isNaN(val)) { display.innerText = "--"; return; }
+            let res = (mode === 'kmToMi') ? val * 0.621371 : val / 0.621371;
+            let unit = (mode === 'kmToMi') ? 'mi' : 'km';
+            display.innerText = `${res.toLocaleString(undefined, {maximumFractionDigits: 2})} ${unit}`;
+            addHistory('distHistory', `${val}${unit==='mi'?'km':'mi'} → ${display.innerText}`);
+        }
+
+        async function loadRates() {
+            const res = await fetch('https://open.er-api.com/v6/latest/USD');
+            const data = await res.json();
+            const select = document.getElementById('currSelect');
+            rates = data.rates;
+            Object.keys(rates).sort().forEach(c => select.add(new Option(c, c)));
+            select.value = "EUR";
+            convertCurr();
+        }
+
+        function convertCurr() {
+            const amt = parseFloat(document.getElementById('currInput').value);
+            const code = document.getElementById('currSelect').value;
+            const mode = document.getElementById('currMode').value;
+            const display = document.getElementById('currResText');
+            if (isNaN(amt) || !rates[code]) return;
+            let res = (mode === 'toFor') ? amt * rates[code] : amt / rates[code];
+            let unit = (mode === 'toFor') ? code : 'USD';
+            display.innerText = `${res.toLocaleString(undefined, {maximumFractionDigits: 2})} ${unit}`;
+            addHistory('currHistory', `${amt}${mode==='toFor'?'USD':code} → ${display.innerText}`);
+        }
+
+        function addHistory(id, entry) {
+            const panel = document.getElementById(id);
+            const item = document.createElement('div');
+            item.className = 'history-item';
+            item.innerHTML = `<span>${entry}</span><span style="opacity:0.4; font-size:10px;">${new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</span>`;
+            if (panel.children.length > 6) panel.removeChild(panel.children[1]);
+            panel.insertBefore(item, panel.children[1]);
+        }
+
+        loadRates();
+    </script>
+</body>
+</html>
